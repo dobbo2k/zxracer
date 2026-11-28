@@ -452,6 +452,15 @@ TYPES = {
     "billboard": (billboard, 0.75, SHIFTS_SCENERY),
     "citypalm": (palm, 0.8, SHIFTS_SCENERY),         # (a smaller palm for the boulevard)
 }
+# Each type's Spectrum ink (0-7), in the game (tools/make_stages.py: a
+# theme's "inks:" in stages.yaml can change them) and on the title screen.
+OBJ_INKS = {"traffic": 5, "van": 7, "truck": 6,                     # cyan, white, yellow
+            "sign_r": 2, "sign_l": 2, "fork": 2, "sign_tunnel": 2,  # red
+            "tree": 2, "citypalm": 2,                               # trees: red, for brown
+            "palm": 4, "pine": 4, "bush": 4, "cactus": 4,           # green (the coast's palms)
+            "rock": 2, "tumbleweed": 2, "chalet": 2,                # red
+            "tower": 1, "windmill": 1, "billboard": 1, "snowman": 7,    # blue; white
+            "parasol": 3, "windpump": 1, "haybales": 6, "lamp": 6}      # magenta, blue, yellow
 
 
 def scaled(master, h):

@@ -303,8 +303,6 @@ KeyAddress:
         ld h, a
         ret
 
-TitlePanel:    db $45, $46, $07
-TitleKeys:     db "ENTER: OPTIONS   H: PAUSE", 0
 TitlePress:    db "PRESS ANY KEY TO START", 0
 TitleScore:    db "HI-SCORE", 0
 OptionsHeading: db "OPTIONS", 0

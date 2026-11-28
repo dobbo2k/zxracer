@@ -48,12 +48,16 @@ for _c in range(8):
 
 
 # ---------------------------------------------------------------- conversion
-def to_zx(im, overrides=()):
+def to_zx(im, overrides=(), objects=None):
     """RGB image in Spectrum colours -> 6912 bytes in screen memory order.
     Per cell: the two most common colours (black fits either brightness);
     other pixels take the nearer of the two. overrides: (row, col0, col1,
-    attribute) forced on cells (text panels the game prints into)."""
+    attribute) forced on cells (text panels the game prints into).
+    objects: the pixels of coloured objects ({(x, y)}); in a cell with
+    them (and no black) the object's colour is the paper, so the ground
+    stays ink, as in the cells around it (the picture packs smaller)."""
     px = im.load()
+    objects = objects or set()
     bitmap = bytearray(6144)
     attrs = bytearray(768)
     forced = {}
@@ -80,6 +84,10 @@ def to_zx(im, overrides=()):
             else:
                 # ink: the less common colour; plain black paper when present
                 a0, a1 = two
+                drawn = {px[x, y] for x in range(cx * 8, cx * 8 + 8)
+                         for y in range(cy * 8, cy * 8 + 8) if (x, y) in objects}
+                if a1 in drawn and a0 not in drawn and (0, 0, 0) not in two:
+                    a0, a1 = a1, a0
                 if a1 == (0, 0, 0):
                     paper, ink = a1, a0
                 elif a0 == (0, 0, 0):
@@ -212,6 +220,19 @@ def paste_mask(im, mask, x, y, colour):
     im.paste(solid, (x, y), mask)
 
 
+def paste_ink(im, mask, x, y, ink, drawn):
+    """A scenery silhouette in its ink (0-7), as the game colours it: each
+    pixel as bright as the ground it covers (black counts as bright). Its
+    pixels are added to the set drawn."""
+    m, px = mask.load(), im.load()
+    for my in range(mask.height):
+        for mx in range(mask.width):
+            if m[mx, my] and 0 <= x + mx < W and 0 <= y + my < H:
+                under = px[x + mx, y + my]
+                px[x + mx, y + my] = rgb(ink, COLOURS.get(under, (0, True))[1])
+                drawn.add((x + mx, y + my))
+
+
 def silhouette(name, h):
     master = scn.TYPES[name][0]()
     return scn.scaled(master, h)
@@ -256,10 +277,12 @@ def title_screen(loading=False):
         d.line((centre - width, y, centre + width, y), fill=rgb(BLACK))
         if light:
             d.line((centre, y, centre + round(3 * t), y), fill=rgb(WHITE))
+    drawn = set()
     for name, x, base, h in (("tower", 46, 124, 33), ("palm", -2, 147, 66),
                              ("palm", 197, 124, 40), ("palm", 215, 156, 74)):
-        paste_mask(im, silhouette(name, h), x, base - h, rgb(BLACK))
+        paste_ink(im, silhouette(name, h), x, base - h, scn.OBJ_INKS[name], drawn)
     im.paste(car_frame(), (96, 136))
+    drawn -= {(x, y) for x in range(96, 160) for y in range(136, 168)}   # (under the car)
     # text panel
     d.rectangle([0, 168, W - 1, H - 1], fill=(0, 0, 0))
     over = [(21, 0, 32, 0x45), (22, 0, 32, 0x46), (23, 0, 32, 0x07)]
@@ -271,7 +294,7 @@ def title_screen(loading=False):
         text(d, 8 * 7, 168, "HI-SCORE", rgb(CYAN))
         text(d, 8 * 5, 176, "PRESS ANY KEY TO START", rgb(YELLOW))
     # row 23: the game prints its keys there; the tape loader, a progress bar
-    return to_zx(im, over)
+    return to_zx(im, over, drawn)
 
 
 # ---------------------------------------------------------------- goal

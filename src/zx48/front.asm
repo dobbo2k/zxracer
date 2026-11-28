@@ -128,3 +128,8 @@ RecordBest:
         ret
 
 BestScore:      db $00, $00, $06, $00
+
+; (Resident, where the archive above $C000 had no room for them after the
+; title's scenery took its in-game colours.)
+TitlePanel:    db $45, $46, $07
+TitleKeys:     db "ENTER: OPTIONS   H: PAUSE", 0

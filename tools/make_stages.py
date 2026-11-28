@@ -53,13 +53,7 @@ RESIDENT_TYPES = ["traffic", "van", "truck"]          # in bank 5
 # routines, src/objinkpack.asm, at THEME_CACHE + 28. ZX_OBJINK=0: neither.
 OBJINK = os.environ.get("ZX_OBJINK", "1") == "1"
 OBJPACK_BYTES = 180                 # src/objinkpack.asm's room (asserted)
-OBJ_INKS = {"traffic": 5, "van": 7, "truck": 6,                     # cyan, white, yellow
-            "sign_r": 2, "sign_l": 2, "fork": 2, "sign_tunnel": 2,  # red
-            "tree": 2, "citypalm": 2,                               # trees: red, for brown
-            "palm": 4, "pine": 4, "bush": 4, "cactus": 4,           # green (the coast's palms)
-            "rock": 2, "tumbleweed": 2, "chalet": 2,                # red
-            "tower": 1, "windmill": 1, "billboard": 1, "snowman": 7,    # blue; white
-            "parasol": 3, "windpump": 1, "haybales": 6, "lamp": 6}      # magenta, blue, yellow
+OBJ_INKS = scn.OBJ_INKS            # (tools/make_scenery.py: the title uses them too)
 MAP_PAPER = {"coast": 5, "desert": 6, "alpine": 7, "country": 4, "sunset": 3}   # route map boxes
 END_STRAIGHT = SPLIT_LEN            # the road forks along the final straight
 MAX_X = 127 * 4                     # object x is stored / 4 in a signed byte

@@ -258,7 +258,11 @@ take the nearer of the two, so paint with Spectrum colours (`rgb()`) in
 mind. They're built from the game's own parts: the font enlarged and
 slanted for the logo (`logo_mask`), scenery masters as silhouettes, the
 theme's horizon and colours, and the car (`car_frame()`, frame 0 of
-`car.png`).
+`car.png`). The title's palms and lighthouse are in their in-game inks
+(`OBJ_INKS` in `make_scenery.py`, by `paste_ink()`), each pixel as bright
+as the ground under it; `to_zx()` keeps the ground the ink in their cells
+(its `objects` set), as in the plain cells around them, which packs
+smaller. The goal screens' scenery stays black.
 
 Rows the game writes into, which must stay clear:
 
